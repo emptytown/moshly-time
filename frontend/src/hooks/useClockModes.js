@@ -89,7 +89,7 @@ export function useTimer(initialSec = 0) {
 }
 
 /* ---------- CHRONO (stopwatch, 0–3 decimal places) ---------- */
-export function useChrono(decimals = 3) {
+export function useChrono(decimals = 2) {
   const [running, setRunning] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const startRef = useRef(0);

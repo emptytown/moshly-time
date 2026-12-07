@@ -197,8 +197,8 @@ export default function App() {
 
   // Chrono
   const [chronoDecimals, setChronoDecimals] = useState(() => {
-    const d = load(LS.chronoDecimals, 3);
-    return [0, 1, 2, 3].includes(d) ? d : 3;
+    const d = load(LS.chronoDecimals, 2);
+    return [0, 1, 2, 3].includes(d) ? d : 2;
   });
   const chrono = useChrono(chronoDecimals);
 

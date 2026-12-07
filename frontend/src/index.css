@@ -155,6 +155,8 @@ input {
 [data-skin="solari"] .clock-text {
   position: relative;
 }
+/* Anton has proportional figures ("1" is narrow): fixed cells keep the size steady. */
+[data-skin="solari"] { --digit-w: 0.5em; }
 [data-skin="solari"] .clock-text::after {
   content: "";
   position: absolute;
@@ -363,6 +365,13 @@ input {
   white-space: nowrap;
   display: inline-block;
   font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Digit cells: only fixed-width when the skin sets --digit-w */
+.clock-text .digit {
+  display: inline-block;
+  width: var(--digit-w, auto);
   text-align: center;
 }
 

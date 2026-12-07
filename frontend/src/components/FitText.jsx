@@ -7,7 +7,15 @@ import SevenSeg from "@/components/SevenSeg";
  */
 export default function FitText({ text, className = "", maxFontPx = 800, segment = false }) {
   // segment: draw seven-segment digits (SVG, sized in em) instead of font glyphs.
-  const content = segment ? <SevenSeg text={text} /> : text;
+  // Every digit sits in a fixed-width cell (--digit-w, set by skins whose font lacks tabular
+  // figures, e.g. Solari's Anton), so the clock never changes width while it runs.
+  const cells = (t) =>
+    Array.from(t).map((ch, i) => (/\d/.test(ch) ? <span key={i} className="digit">{ch}</span> : ch));
+  const content = segment ? <SevenSeg text={text} /> : cells(text);
+  // The size is measured on the text's shape (all digits as "0"), not its value:
+  // it changes when the layout changes (e.g. a decimal place), not on every tick.
+  const shape = text.replace(/\d/g, "0");
+  const measured = segment ? <SevenSeg text={shape} /> : cells(shape);
   const wrapRef = useRef(null);
   const measureRef = useRef(null);
   const [fontPx, setFontPx] = useState(64);
@@ -63,7 +71,7 @@ export default function FitText({ text, className = "", maxFontPx = 800, segment
       window.removeEventListener("resize", schedule);
       cancelAnimationFrame(raf);
     };
-  }, [text, maxFontPx, segment]);
+  }, [shape, maxFontPx, segment]);
 
   return (
     <div
@@ -90,7 +98,7 @@ export default function FitText({ text, className = "", maxFontPx = 800, segment
           whiteSpace: "nowrap",
         }}
       >
-        {content}
+        {measured}
       </span>
       <span
         className={`clock-text ${className}`}
