@@ -88,8 +88,8 @@ export function useTimer(initialSec = 0) {
   };
 }
 
-/* ---------- CHRONO (stopwatch with ms) ---------- */
-export function useChrono() {
+/* ---------- CHRONO (stopwatch, 0–3 decimal places) ---------- */
+export function useChrono(decimals = 2) {
   const [running, setRunning] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const startRef = useRef(0);
@@ -126,9 +126,10 @@ export function useChrono() {
   const h = pad(totalMs / 3_600_000);
   const m = pad((totalMs % 3_600_000) / 60_000);
   const s = pad((totalMs % 60_000) / 1000);
-  const ms = pad(totalMs % 1000, 3);
+  // Truncated, not rounded: the decimals never run ahead of the seconds.
+  const frac = decimals > 0 ? "." + pad(totalMs % 1000, 3).slice(0, decimals) : "";
   return {
-    text: `${h}:${m}:${s}.${ms}`,
+    text: `${h}:${m}:${s}${frac}`,
     running,
     elapsedMs,
     start,

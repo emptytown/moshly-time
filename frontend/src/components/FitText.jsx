@@ -1,10 +1,21 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import SevenSeg from "@/components/SevenSeg";
 
 /**
  * FitText — renders `text` as large as possible inside its parent box.
  * Uses a hidden measurer + binary-search style scale to fit width AND height.
  */
-export default function FitText({ text, className = "", maxFontPx = 800 }) {
+export default function FitText({ text, className = "", maxFontPx = 800, segment = false }) {
+  // segment: draw seven-segment digits (SVG, sized in em) instead of font glyphs.
+  // Every digit sits in a fixed-width cell (--digit-w, set by skins whose font lacks tabular
+  // figures, e.g. Solari's Anton), so the clock never changes width while it runs.
+  const cells = (t) =>
+    Array.from(t).map((ch, i) => (/\d/.test(ch) ? <span key={i} className="digit">{ch}</span> : ch));
+  const content = segment ? <SevenSeg text={text} /> : cells(text);
+  // The size is measured on the text's shape (all digits as "0"), not its value:
+  // it changes when the layout changes (e.g. a decimal place), not on every tick.
+  const shape = text.replace(/\d/g, "0");
+  const measured = segment ? <SevenSeg text={shape} /> : cells(shape);
   const wrapRef = useRef(null);
   const measureRef = useRef(null);
   const [fontPx, setFontPx] = useState(64);
@@ -60,7 +71,7 @@ export default function FitText({ text, className = "", maxFontPx = 800 }) {
       window.removeEventListener("resize", schedule);
       cancelAnimationFrame(raf);
     };
-  }, [text, maxFontPx]);
+  }, [shape, maxFontPx, segment]);
 
   return (
     <div
@@ -87,14 +98,14 @@ export default function FitText({ text, className = "", maxFontPx = 800 }) {
           whiteSpace: "nowrap",
         }}
       >
-        {text}
+        {measured}
       </span>
       <span
         className={`clock-text ${className}`}
         style={{ fontSize: fontPx + "px" }}
         data-testid="clock-display"
       >
-        {text}
+        {content}
       </span>
     </div>
   );

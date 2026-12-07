@@ -155,6 +155,8 @@ input {
 [data-skin="solari"] .clock-text {
   position: relative;
 }
+/* Anton has proportional figures ("1" is narrow): fixed cells keep the size steady. */
+[data-skin="solari"] { --digit-w: 0.5em; }
 [data-skin="solari"] .clock-text::after {
   content: "";
   position: absolute;
@@ -165,6 +167,59 @@ input {
   background: rgba(0, 0, 0, 0.55);
   pointer-events: none;
   transform: translateY(-1px);
+}
+
+/* ---------- SEGMENT (seven-segment display, red on black) ----------
+   Digits are drawn by components/SevenSeg.jsx; unlit segments stay as faint ghosts. */
+[data-skin="segment"] {
+  --bg: #000000;
+  --bg-panel: rgba(20, 4, 4, 0.9);
+  --bg-panel-solid: #140404;
+  --fg: #FF2A2A;
+  --fg-muted: #B32424;
+  --fg-dim: #6B1A1A;
+  --accent: #FF2A2A;
+  --accent-2: #FF5A3A;
+  --accent-3: #FF2A2A;
+  --border: #3A0D0D;
+  --font-clock: "Inter", system-ui, sans-serif;
+  --font-ui: "Inter", system-ui, sans-serif;
+  --clock-weight: 400;
+  --clock-letter: 0;
+  --clock-shadow: none;
+  --seg-on: #FF2A2A;
+  --seg-off: rgba(255, 42, 42, 0.07);
+  --bg-vfx: radial-gradient(ellipse 80% 60% at 50% 50%,
+              rgba(255, 30, 30, 0.07) 0%, transparent 70%);
+}
+
+/* Seven-segment glyphs (any skin may use them: the picker preview does) */
+.seg-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.07em;
+  line-height: 1;
+  vertical-align: middle;
+}
+.seg-digit {
+  display: block;
+  height: 1em;
+  width: 0.62em;
+  overflow: visible;
+}
+.seg-colon {
+  display: block;
+  height: 1em;
+  width: 0.2em;
+  overflow: visible;
+}
+.seg-row .seg { fill: var(--seg-off, rgba(255, 42, 42, 0.07)); }
+.seg-row .seg.on {
+  fill: var(--seg-on, #FF2A2A);
+  filter: drop-shadow(0 0 3px rgba(255, 42, 42, 0.55));
+}
+[data-skin="segment"] .clock-text .seg-row {
+  filter: drop-shadow(0 0 0.06em rgba(255, 30, 30, 0.45));
 }
 
 /* ---------- 5) NEO BRUT (moshly-design-tokens/neo-brut, light) ----------
@@ -310,6 +365,13 @@ input {
   white-space: nowrap;
   display: inline-block;
   font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Digit cells: only fixed-width when the skin sets --digit-w */
+.clock-text .digit {
+  display: inline-block;
+  width: var(--digit-w, auto);
   text-align: center;
 }
 
@@ -1086,4 +1148,17 @@ input {
   }
   [data-skin="neo"] .mode-tab + .mode-tab.active { border-left: 2px solid var(--nb-ink); }
   [data-skin="neo"] .dock-right { justify-self: stretch; justify-content: center; }
+}
+
+/* Settings: chrono decimal places picker */
+.decimals-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.decimals-row .action-btn {
+  padding-left: 0;
+  padding-right: 0;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
 }
