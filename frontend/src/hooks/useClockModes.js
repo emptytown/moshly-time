@@ -89,11 +89,35 @@ export function useTimer(initialSec = 0) {
 }
 
 /* ---------- CHRONO (stopwatch, 0–3 decimal places) ---------- */
+// The chrono survives a reload: { base: ms counted before the last start, startedAt: epoch ms
+// of that start, or null when paused }. Wall-clock based, so time spent closed still counts.
+const CHRONO_KEY = "bigclock.chrono";
+const readChrono = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem(CHRONO_KEY));
+    const base = Number(v?.base) || 0;
+    const startedAt = Number(v?.startedAt) || null;
+    if (base < 0 || (startedAt && startedAt > Date.now())) return { base: 0, startedAt: null };
+    return { base, startedAt };
+  } catch {
+    return { base: 0, startedAt: null };
+  }
+};
+const writeChrono = (base, startedAt) => {
+  try {
+    localStorage.setItem(CHRONO_KEY, JSON.stringify({ base, startedAt }));
+  } catch { /* storage blocked: the chrono still runs, it just won't survive a reload */ }
+};
+
 export function useChrono(decimals = 2) {
-  const [running, setRunning] = useState(false);
-  const [elapsedMs, setElapsedMs] = useState(0);
-  const startRef = useRef(0);
-  const baseRef = useRef(0);
+  const saved = useRef(null);
+  if (saved.current === null) saved.current = readChrono();
+  const [running, setRunning] = useState(() => saved.current.startedAt !== null);
+  const [elapsedMs, setElapsedMs] = useState(() =>
+    saved.current.base + (saved.current.startedAt ? Date.now() - saved.current.startedAt : 0),
+  );
+  const startRef = useRef(saved.current.startedAt || 0);
+  const baseRef = useRef(saved.current.base);
   const rafRef = useRef(null);
 
   useEffect(() => {
@@ -109,15 +133,19 @@ export function useChrono(decimals = 2) {
   const start = () => {
     if (running) return;
     startRef.current = Date.now();
+    writeChrono(baseRef.current, startRef.current);
     setRunning(true);
   };
   const pause = () => {
     if (!running) return;
     baseRef.current = baseRef.current + (Date.now() - startRef.current);
+    writeChrono(baseRef.current, null);
+    setElapsedMs(baseRef.current);
     setRunning(false);
   };
   const reset = () => {
     baseRef.current = 0;
+    writeChrono(0, null);
     setElapsedMs(0);
     setRunning(false);
   };

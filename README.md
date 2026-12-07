@@ -4,7 +4,7 @@ A fullscreen clock web app with **5 modes** and **7 swappable skins**.
 
 - **NOW** — current time `hh:mm:ss`
 - **TIMER** — countdown from a duration `HH:mm:ss`
-- **CHRONO** — stopwatch `HH:mm:ss` with 0–3 decimal places of a second (Settings → Chrono decimals; default 2)
+- **CHRONO** — stopwatch `HH:mm:ss` with 0–3 decimal places of a second (Settings → Chrono decimals; default 2). It survives a reload: running or paused, it carries on from where it was
 - **COUNTDOWN TO TIME** — counts down to the next occurrence of a wall-clock time `dd:hh:mm:ss`
 - **NYE** — countdown to next January 1st, with a customisable "last seconds" fullscreen overlay (10–60 s)
 
