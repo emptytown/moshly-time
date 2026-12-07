@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import FitText from "@/components/FitText";
+import SevenSeg from "@/components/SevenSeg";
 import {
   useNow,
   useTimer,
@@ -103,6 +104,17 @@ const SKINS = [
       flap: true,
     },
   },
+  {
+    id: "segment",
+    label: "Segment",
+    preview: {
+      bg: "#000",
+      fg: "#FF2A2A",
+      font: '"Inter", system-ui, sans-serif',
+      weight: 400,
+      segment: true,
+    },
+  },
 ];
 
 const TIME_SKINS = {
@@ -118,6 +130,7 @@ const LS = {
   countdownTarget: "bigclock.countdown.target",
   nyeThreshold: "bigclock.nye.threshold",
   sound: "bigclock.sound",
+  chronoDecimals: "bigclock.chrono.decimals",
 };
 
 const load = (k, fb) => {
@@ -156,7 +169,7 @@ const loadSkinFont = (skinId) => {
 
 export default function App() {
   // Moshly mixed skins: Neo Brut and Legacy Purple ("moshly") follow the user across apps;
-  // Paper, Coder, 8-bit and Solari are Time-only.
+  // Paper, Coder, 8-bit, Solari and Segment are Time-only.
   const [skin, setSkinState] = useState(() => {
     try {
       // Migration: a skin picked before the shared family counts as the oldest choice.
@@ -183,7 +196,11 @@ export default function App() {
   const timer = useTimer(timerInitialSec);
 
   // Chrono
-  const chrono = useChrono();
+  const [chronoDecimals, setChronoDecimals] = useState(() => {
+    const d = load(LS.chronoDecimals, 3);
+    return [0, 1, 2, 3].includes(d) ? d : 3;
+  });
+  const chrono = useChrono(chronoDecimals);
 
   // Countdown to time
   const [countdownTarget, setCountdownTarget] = useState(() =>
@@ -219,6 +236,7 @@ export default function App() {
   }, [skin]);
   useEffect(() => save(LS.mode, mode), [mode]);
   useEffect(() => save(LS.sound, sound), [sound]);
+  useEffect(() => save(LS.chronoDecimals, chronoDecimals), [chronoDecimals]);
   useEffect(() => save(LS.countdownTarget, countdownTarget), [countdownTarget]);
   useEffect(() => save(LS.nyeThreshold, nyeThreshold), [nyeThreshold]);
 
@@ -319,7 +337,7 @@ export default function App() {
         <div className="clock-wrap">
           <div className="clock-label" data-testid="clock-label">{label}</div>
           <div style={{ width: "100%", flex: 1, minHeight: 0 }}>
-            <FitText text={displayText} />
+            <FitText text={displayText} segment={skin === "segment"} />
           </div>
         </div>
       </div>
@@ -334,7 +352,7 @@ export default function App() {
           <div className="bg-vfx" />
           <div className="clock-label">Last seconds — Happy New Year!</div>
           <div style={{ width: "92vw", height: "70vh" }}>
-            <FitText text={nye.secondsOnly} />
+            <FitText text={nye.secondsOnly} segment={skin === "segment"} />
           </div>
         </div>
       )}
@@ -638,7 +656,7 @@ export default function App() {
                           : {}),
                       }}
                     >
-                      12:34
+                      {s.preview.segment ? <SevenSeg text="12:34" /> : "12:34"}
                       {s.preview.flap && (
                         <span
                           style={{
@@ -684,6 +702,29 @@ export default function App() {
                 </div>
                 <div className={`toggle-switch ${sound ? "on" : ""}`} />
               </button>
+            </div>
+
+            {/* Chrono decimals */}
+            <div className="section" data-testid="settings-chrono-decimals">
+              <div className="section-label">Chrono decimals</div>
+              <div className="toggle-sub" style={{ marginBottom: 6 }}>
+                {chronoDecimals === 0
+                  ? "Whole seconds only."
+                  : `Show ${chronoDecimals} decimal place${chronoDecimals > 1 ? "s" : ""} of a second.`}
+              </div>
+              <div className="decimals-row">
+                {[0, 1, 2, 3].map((d) => (
+                  <button
+                    key={d}
+                    className={`action-btn ${chronoDecimals === d ? "" : "ghost"}`}
+                    onClick={() => setChronoDecimals(d)}
+                    aria-pressed={chronoDecimals === d}
+                    data-testid={`chrono-decimals-${d}`}
+                  >
+                    {d === 0 ? "00" : "00." + "0".repeat(d)}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* NYE quick setting (mirrors setup drawer) */}

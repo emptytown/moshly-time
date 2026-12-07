@@ -1,10 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import SevenSeg from "@/components/SevenSeg";
 
 /**
  * FitText — renders `text` as large as possible inside its parent box.
  * Uses a hidden measurer + binary-search style scale to fit width AND height.
  */
-export default function FitText({ text, className = "", maxFontPx = 800 }) {
+export default function FitText({ text, className = "", maxFontPx = 800, segment = false }) {
+  // segment: draw seven-segment digits (SVG, sized in em) instead of font glyphs.
+  const content = segment ? <SevenSeg text={text} /> : text;
   const wrapRef = useRef(null);
   const measureRef = useRef(null);
   const [fontPx, setFontPx] = useState(64);
@@ -60,7 +63,7 @@ export default function FitText({ text, className = "", maxFontPx = 800 }) {
       window.removeEventListener("resize", schedule);
       cancelAnimationFrame(raf);
     };
-  }, [text, maxFontPx]);
+  }, [text, maxFontPx, segment]);
 
   return (
     <div
@@ -87,14 +90,14 @@ export default function FitText({ text, className = "", maxFontPx = 800 }) {
           whiteSpace: "nowrap",
         }}
       >
-        {text}
+        {content}
       </span>
       <span
         className={`clock-text ${className}`}
         style={{ fontSize: fontPx + "px" }}
         data-testid="clock-display"
       >
-        {text}
+        {content}
       </span>
     </div>
   );
