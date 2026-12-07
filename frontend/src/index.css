@@ -214,12 +214,9 @@ input {
   overflow: visible;
 }
 .seg-row .seg { fill: var(--seg-off, rgba(255, 42, 42, 0.07)); }
-/* No CSS filter on the SVG shapes themselves: WebKit (Safari, iOS) can stop drawing them.
-   The glow lives on the HTML row below. */
+/* No CSS filter anywhere on the digits: WebKit (Safari, iOS) can stop drawing them,
+   inside Browshly's frame too. The glow comes from the background (--bg-vfx). */
 .seg-row .seg.on { fill: var(--seg-on, #FF2A2A); }
-[data-skin="segment"] .clock-text .seg-row {
-  filter: drop-shadow(0 0 0.06em rgba(255, 30, 30, 0.45));
-}
 
 /* ---------- 5) NEO BRUT (moshly-design-tokens/neo-brut, light) ----------
    Same language as Moshly-Site and Moshly-Run: cream grid paper, white
