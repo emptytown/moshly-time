@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import FitText from "@/components/FitText";
 import SevenSeg from "@/components/SevenSeg";
+import zellige from "@/assets/zellige.svg";
 import {
   useNow,
   useTimer,
@@ -105,6 +106,17 @@ const SKINS = [
     },
   },
   {
+    id: "marrakech",
+    label: "Marrakech",
+    preview: {
+      bg: `linear-gradient(rgba(242,228,204,.72), rgba(242,228,204,.72)), url(${zellige}) center / 48px 48px, #F2E4CC`,
+      fg: "#2B3CBF",
+      font: '"Aref Ruqaa", serif',
+      weight: 700,
+      shadow: "1px 1px 0 #D9A441",
+    },
+  },
+  {
     id: "segment",
     label: "Segment",
     preview: {
@@ -154,6 +166,7 @@ const SKIN_FONT_FAMILIES = {
   coder: "Share+Tech+Mono",
   "8bit": "Press+Start+2P",
   solari: "Anton",
+  marrakech: "Aref+Ruqaa:wght@700",
   neo: "Inter+Tight:wght@500;700;800;900",
 };
 const loadedSkinFonts = new Set();
@@ -169,7 +182,7 @@ const loadSkinFont = (skinId) => {
 
 export default function App() {
   // Moshly mixed skins: Neo Brut and Legacy Purple ("moshly") follow the user across apps;
-  // Paper, Coder, 8-bit, Solari and Segment are Time-only.
+  // Paper, Coder, 8-bit, Solari, Marrakech and Segment are Time-only.
   const [skin, setSkinState] = useState(() => {
     try {
       // Migration: a skin picked before the shared family counts as the oldest choice.

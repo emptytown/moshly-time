@@ -1,6 +1,6 @@
 # Moshly Time
 
-A fullscreen clock web app with **5 modes** and **7 swappable skins**.
+A fullscreen clock web app with **5 modes** and **8 swappable skins**.
 
 - **NOW** — current time `hh:mm:ss`
 - **TIMER** — countdown from a duration `HH:mm:ss`
@@ -8,7 +8,7 @@ A fullscreen clock web app with **5 modes** and **7 swappable skins**.
 - **COUNTDOWN TO TIME** — counts down to the next occurrence of a wall-clock time `dd:hh:mm:ss`
 - **NYE** — countdown to next January 1st, with a customisable "last seconds" fullscreen overlay (10–60 s)
 
-**Skins:** Legacy Purple · Neo Brut · Paper · Coder · 8Bit · Solari (split-flap inspired) · Segment (seven-segment display, red on black, unlit segments faintly visible)
+**Skins:** Legacy Purple · Neo Brut · Paper · Coder · 8Bit · Solari (split-flap inspired) · Marrakech (zellige background, Majorelle-blue digits) · Segment (seven-segment display, red on black, unlit segments faintly visible)
 
 Legacy Purple, Neo Brut and Paper match the skins of the same name in Moshly-Run (Paper: white, Arial, solid colours only, no gradients or shadows); Neo Brut uses the official `moshly-design-tokens` neo-brut (light) palette, as on Moshly-Site.
 

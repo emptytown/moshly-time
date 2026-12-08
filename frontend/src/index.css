@@ -169,6 +169,38 @@ input {
   transform: translateY(-1px);
 }
 
+/* ---------- MARRAKECH (zellige background, Majorelle-blue digits) ----------
+   Ivory plaster with an eight-point-star zellige lattice in terracotta, ochre and green
+   (src/assets/zellige.svg), faded towards the middle so the digits stay legible.
+   Digits in Majorelle blue, Aref Ruqaa (Latin companion of a Ruqʿah Arabic face), ochre edge. */
+[data-skin="marrakech"] {
+  --bg: #F2E4CC;
+  --bg-panel: rgba(250, 242, 228, 0.94);
+  --bg-panel-solid: #FAF2E4;
+  --fg: #2B3CBF;
+  --fg-muted: #6B5A44;
+  --fg-dim: #8C7556;
+  --accent: #2B3CBF;
+  --accent-2: #D9A441;
+  --accent-3: #B5502E;
+  --border: #D8C3A0;
+  --font-clock: "Aref Ruqaa", "Georgia", serif;
+  --font-ui: "Inter", system-ui, sans-serif;
+  --clock-weight: 700;
+  --clock-letter: 0.01em;
+  --clock-shadow: 0.03em 0.03em 0 #D9A441;
+  --bg-vfx:
+    radial-gradient(ellipse 62% 42% at 50% 48%,
+      rgba(242, 228, 204, 0.97) 0%, rgba(242, 228, 204, 0.88) 45%, rgba(242, 228, 204, 0.35) 100%),
+    url("./assets/zellige.svg") center / 120px 120px repeat;
+}
+[data-skin="marrakech"] .mode-tab.active::after { background: #B5502E; }
+[data-skin="marrakech"] .dock {
+  background: rgba(250, 242, 228, 0.9);
+  border-top: 3px double #B5502E;
+}
+[data-skin="marrakech"] .clock-label { color: #B5502E; font-weight: 700; }
+
 /* ---------- SEGMENT (seven-segment display, red on black) ----------
    Digits are drawn by components/SevenSeg.jsx; unlit segments stay as faint ghosts. */
 [data-skin="segment"] {
