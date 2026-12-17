@@ -54,7 +54,7 @@ Moshly Time is listed as a **free app** in the Moshly dashboard (`moshly-apps.js
 | Output directory | `build` |
 | Custom domain | `time.moshly.io` |
 
-No environment variables, no login: it is a static page.
+It is a static page, but a Moshly account is needed to use it: `frontend/src/index.js` starts the app only after `MoshlyGate` (`src/lib/moshlyGate.js`, copied from `emptytown/moshly-modules`, do not edit the copy). It redeems the one-time `?token=` from moshly.io, refuses a token issued for another app and keeps the user for 7 days; signed out, it goes to `https://moshly.io/app?app=time`. On `localhost` it runs without an account. Optional: `REACT_APP_MOSHLY_HUB_URL` (default `https://moshly.io`).
 
 ---
 
