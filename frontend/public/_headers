@@ -1,3 +1,10 @@
 # Only Moshly may show Time inside a frame (Browshly: moshly.io/app?app=time).
 /*
   Content-Security-Policy: frame-ancestors 'self' https://moshly.io
+
+# The page itself is always revalidated, so Browshly's frame never keeps an old build
+# (the scripts it loads have hashed names and can be cached).
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
