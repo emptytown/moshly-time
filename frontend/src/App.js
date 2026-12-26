@@ -295,14 +295,14 @@ export default function App() {
             : "Countdown — set target",
         };
       case "nye":
-        return { displayText: nye.text, label: `NYE ${new Date().getFullYear() + 1}` };
+        return { displayText: nye.text, label: `NYE ${nye.target?.getFullYear() ?? new Date().getFullYear() + 1}` };
       case "now":
       default:
         return { displayText: now.text, label: "Now" };
     }
   }, [
     mode, timer.text, chrono.text, countdown.text, countdownActive,
-    countdownTarget, nye.text, now.text,
+    countdownTarget, nye.text, nye.target, now.text,
   ]);
 
   const handleStartTimer = () => {
