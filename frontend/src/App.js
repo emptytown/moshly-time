@@ -206,6 +206,7 @@ export default function App() {
   const [countdownTarget, setCountdownTarget] = useState(() =>
     load(LS.countdownTarget, "23:30")
   );
+  // false, or when Start was pressed: a new value starts the countdown to the next occurrence again.
   const [countdownActive, setCountdownActive] = useState(false);
   const countdown = useCountdownToTime(
     countdownTarget,
@@ -295,14 +296,14 @@ export default function App() {
             : "Countdown — set target",
         };
       case "nye":
-        return { displayText: nye.text, label: `NYE ${new Date().getFullYear() + 1}` };
+        return { displayText: nye.text, label: `NYE ${nye.target?.getFullYear() ?? new Date().getFullYear() + 1}` };
       case "now":
       default:
         return { displayText: now.text, label: "Now" };
     }
   }, [
     mode, timer.text, chrono.text, countdown.text, countdownActive,
-    countdownTarget, nye.text, now.text,
+    countdownTarget, nye.text, nye.target, now.text,
   ]);
 
   const handleStartTimer = () => {
@@ -312,7 +313,7 @@ export default function App() {
       (Number(timerInputS) || 0);
     if (sec <= 0) return;
     save(LS.timerSec, sec);
-    timer.start(sec, () => sound && playBeep(880, 600));
+    timer.start(sec); // the effect above beeps at the end, following the sound setting at that moment
     setSetupOpen(false);
   };
 
@@ -421,7 +422,7 @@ export default function App() {
                 </div>
                 <button
                   className="action-btn"
-                  onClick={() => { setCountdownActive(true); setSetupOpen(false); }}
+                  onClick={() => { setCountdownActive(Date.now()); setSetupOpen(false); }}
                   data-testid="countdown-start-btn"
                 >
                   Start

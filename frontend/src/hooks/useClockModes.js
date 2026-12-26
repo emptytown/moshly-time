@@ -41,7 +41,15 @@ export function useTimer(initialSec = 0) {
       rafRef.current = requestAnimationFrame(tick);
     };
     rafRef.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafRef.current);
+    // A hidden tab gets no animation frames: this ends the timer there.
+    const endId = setTimeout(() => {
+      cancelAnimationFrame(rafRef.current);
+      tick();
+    }, endRef.current - Date.now() + 20);
+    return () => {
+      clearTimeout(endId);
+      cancelAnimationFrame(rafRef.current);
+    };
   }, [running]);
 
   const start = (sec, onFinish) => {
@@ -224,7 +232,7 @@ export function useNYE(enabled, lastSecondsThreshold = 60, onFinish) {
     totalSec > 0 && totalSec <= lastSecondsThreshold;
   return {
     text: `${dd}:${hh}:${mm}:${ss}`,
-    secondsOnly: ss,
+    secondsOnly: pad(totalSec), // up to 60: the threshold's first second is 60, not 00
     secondsRemaining: totalSec,
     remainingMs,
     isLastSeconds,

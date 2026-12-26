@@ -951,6 +951,16 @@ input {
   [data-skin="paper"] .mode-tab { padding: 6px 7px; letter-spacing: 0.12em; }
 }
 
+/* Phones in landscape: Neo Brut's tabs and buttons are wider, and in Timer mode the
+   Settings button fell off the right edge. Compact tabs that scroll if they must. */
+@media (min-width: 721px) and (max-width: 920px) {
+  [data-skin="neo"] .dock { grid-template-columns: 0 minmax(0, 1fr) auto; gap: 8px; }
+  [data-skin="neo"] .dock-center { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  [data-skin="neo"] .dock-center::-webkit-scrollbar { display: none; }
+  [data-skin="neo"] .mode-tabs { gap: 4px; padding: 0 6px 6px; }
+  [data-skin="neo"] .mode-tab { padding: 6px 8px; letter-spacing: 0.1em; white-space: nowrap; }
+}
+
 /* ============================================================
    PAPER — component overrides (solid fills, 3px corners)
    ============================================================ */
