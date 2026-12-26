@@ -206,6 +206,7 @@ export default function App() {
   const [countdownTarget, setCountdownTarget] = useState(() =>
     load(LS.countdownTarget, "23:30")
   );
+  // false, or when Start was pressed: a new value starts the countdown to the next occurrence again.
   const [countdownActive, setCountdownActive] = useState(false);
   const countdown = useCountdownToTime(
     countdownTarget,
@@ -421,7 +422,7 @@ export default function App() {
                 </div>
                 <button
                   className="action-btn"
-                  onClick={() => { setCountdownActive(true); setSetupOpen(false); }}
+                  onClick={() => { setCountdownActive(Date.now()); setSetupOpen(false); }}
                   data-testid="countdown-start-btn"
                 >
                   Start
