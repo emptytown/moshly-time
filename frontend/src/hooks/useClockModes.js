@@ -41,7 +41,15 @@ export function useTimer(initialSec = 0) {
       rafRef.current = requestAnimationFrame(tick);
     };
     rafRef.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafRef.current);
+    // A hidden tab gets no animation frames: this ends the timer there.
+    const endId = setTimeout(() => {
+      cancelAnimationFrame(rafRef.current);
+      tick();
+    }, endRef.current - Date.now() + 20);
+    return () => {
+      clearTimeout(endId);
+      cancelAnimationFrame(rafRef.current);
+    };
   }, [running]);
 
   const start = (sec, onFinish) => {
