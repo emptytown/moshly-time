@@ -224,7 +224,7 @@ export function useNYE(enabled, lastSecondsThreshold = 60, onFinish) {
     totalSec > 0 && totalSec <= lastSecondsThreshold;
   return {
     text: `${dd}:${hh}:${mm}:${ss}`,
-    secondsOnly: ss,
+    secondsOnly: pad(totalSec), // up to 60: the threshold's first second is 60, not 00
     secondsRemaining: totalSec,
     remainingMs,
     isLastSeconds,
