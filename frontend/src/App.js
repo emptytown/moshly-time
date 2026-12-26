@@ -312,7 +312,7 @@ export default function App() {
       (Number(timerInputS) || 0);
     if (sec <= 0) return;
     save(LS.timerSec, sec);
-    timer.start(sec, () => sound && playBeep(880, 600));
+    timer.start(sec); // the effect above beeps at the end, following the sound setting at that moment
     setSetupOpen(false);
   };
 
