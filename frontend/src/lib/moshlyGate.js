@@ -8,8 +8,26 @@
  * Source of truth: emptytown/moshly-modules (modules/MoshlyGate). Copy, do not edit the copy.
  * Plain-JavaScript copy of moshlyGate.ts for apps without TypeScript; keep both in sync.
  */
+const TEXTS = {
+    en: {
+        expired: "This sign-in link has expired. Open the app from Moshly again.",
+        otherApp: "This sign-in was for another app. Open the app from Moshly again.",
+        offline: "Could not reach Moshly. Check your connection and try again.",
+        signedOut: "Sign in to Moshly to use this app.",
+        signIn: "Sign in with Moshly",
+    },
+    pt: {
+        expired: "Este link de entrada já expirou. Abre a tool outra vez a partir do Moshly.",
+        otherApp: "Esta entrada era para outra tool. Abre a tool outra vez a partir do Moshly.",
+        offline: "Não foi possível chegar ao Moshly. Verifica a ligação e tenta outra vez.",
+        signedOut: "Inicia sessão no Moshly para usares esta tool.",
+        signIn: "Iniciar sessão com o Moshly",
+    },
+};
+
 const REAUTH_MIN_INTERVAL_MS = 30000;
 export function createMoshlyGate(options) {
+    const t = TEXTS[options.lang ?? "en"];
     const app = options.app;
     const hubUrl = (options.hubUrl || "https://moshly.io").replace(/\/+$/, "");
     const hubOrigin = new URL(hubUrl).origin;
@@ -26,20 +44,23 @@ export function createMoshlyGate(options) {
     catch {
         inShell = true;
     }
-    function read() {
+    function readStored() {
         try {
             const s = JSON.parse(localStorage.getItem(key) || "null");
             if (s?.user?.id && typeof s.expiresAt === "number" && s.expiresAt > Date.now())
-                return s.user;
+                return s;
         }
         catch {
             // storage blocked or bad JSON
         }
         return null;
     }
-    function write(user) {
+    const read = () => readStored()?.user ?? null;
+    function write({ user, appToken, peekEndsAt }) {
+        // Opened from the 24-hour Peek: the session ends with it.
+        const expiresAt = Math.min(Date.now() + sessionMs, peekEndsAt ?? Infinity);
         try {
-            localStorage.setItem(key, JSON.stringify({ user, expiresAt: Date.now() + sessionMs }));
+            localStorage.setItem(key, JSON.stringify({ user, appToken, expiresAt }));
         }
         catch {
             // storage blocked: the gate asks again on the next visit
@@ -63,15 +84,19 @@ export function createMoshlyGate(options) {
             });
             const data = await res.json().catch(() => null);
             if (!res.ok || !data?.success || !data.user?.id)
-                return "This sign-in link has expired. Open the app from Moshly again.";
+                return t.expired;
             // The hub says which app it issued the token for; refuse another app's token.
             if (data.app !== app)
-                return "This sign-in was for another app. Open the app from Moshly again.";
+                return t.otherApp;
             const u = data.user;
-            return { id: String(u.id), email: u.email ?? undefined, name: u.name ?? undefined, plan: u.plan ?? undefined };
+            return {
+                user: { id: String(u.id), email: u.email ?? undefined, name: u.name ?? undefined, plan: u.plan ?? undefined },
+                appToken: data.appToken ?? undefined,
+                peekEndsAt: data.peekEndsAt ?? undefined,
+            };
         }
         catch {
-            return "Could not reach Moshly. Check your connection and try again.";
+            return t.offline;
         }
     }
     /** Sends the user to Moshly to sign in. Never twice within 30 s, so a fault cannot loop. */
@@ -95,6 +120,8 @@ export function createMoshlyGate(options) {
         signInUrl,
         /** The signed-in user on this device, or null. */
         user: read,
+        /** Bearer token for this app's own endpoints on the hub, or null if it has none. Refused (401): signOut(), then ensure(). */
+        appToken: () => readStored()?.appToken ?? null,
         /**
          * Call before showing the app. "ok": go on. "redirecting": the page is
          * leaving for Moshly (or the frame is signing in again), show nothing.
@@ -106,7 +133,7 @@ export function createMoshlyGate(options) {
                 const result = await redeem(token);
                 if (typeof result !== "string") {
                     write(result);
-                    return { status: "ok", user: result };
+                    return { status: "ok", user: result.user };
                 }
                 return { status: "error", message: result };
             }
@@ -117,7 +144,7 @@ export function createMoshlyGate(options) {
                 return { status: "ok", user: { id: "local", name: "Local" } };
             return signIn()
                 ? { status: "redirecting" }
-                : { status: "error", message: "Sign in to Moshly to use this app." };
+                : { status: "error", message: t.signedOut };
         },
         /**
          * Replaces the page with a short message and a "Sign in with Moshly" link,
@@ -132,7 +159,7 @@ export function createMoshlyGate(options) {
             p.textContent = message;
             const a = document.createElement("a");
             a.href = signInUrl;
-            a.textContent = "Sign in with Moshly";
+            a.textContent = t.signIn;
             a.style.cssText = "padding:10px 18px;border:2px solid #fff;color:#fff;font-weight:700;text-decoration:none";
             if (inShell) {
                 a.target = "_top";

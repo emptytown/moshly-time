@@ -3,6 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "dependencies": {
+    "@emptytown/moshly-lang": "file:vendor/emptytown-moshly-lang-1.0.0.tgz",
     "lucide-react": "^0.507.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -11,7 +12,8 @@
   "scripts": {
     "start": "craco start",
     "build": "craco build",
-    "test": "craco test"
+    "test": "craco test",
+    "check:lang": "node scripts/check-lang.mjs"
   },
   "browserslist": {
     "production": [
