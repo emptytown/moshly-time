@@ -78,6 +78,10 @@ frontend/
 └── jsconfig.json
 ```
 
+### Language
+
+English or Portuguese, chosen in Moshly (`moshly_lang` cookie, read through `@emptytown/moshly-lang`, vendored in `frontend/vendor/` from `emptytown/moshly-modules`). Time has no picker of its own. Write every text in English inside `t("…")` (`frontend/src/lib/lang.js`) and its Portuguese in `frontend/src/lib/pt.js` under the same English; `yarn check:lang` fails when one is missing.
+
 ### Adding a new skin
 
 1. Open `src/index.css`.

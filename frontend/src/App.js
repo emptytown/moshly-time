@@ -23,17 +23,18 @@ import {
 } from "@/hooks/useClockModes";
 import "@/App.css";
 import { createMoshlyShell } from "@/lib/moshlyShell";
+import { t } from "@/lib/lang";
 import { chooseSkin, onReturn, pickerOrder, resolveSkin } from "@/lib/moshlySkins";
 
 /** Browshly (moshly.io/app?app=time): see lib/moshlyShell.js. */
 const shell = createMoshlyShell({ app: "time" });
 
 const MODES = [
-  { id: "now", label: "Now" },
-  { id: "timer", label: "Timer" },
-  { id: "chrono", label: "Chrono" },
-  { id: "countdown", label: "Countdown" },
-  { id: "nye", label: "NYE" },
+  { id: "now", label: t("Now") },
+  { id: "timer", label: t("Timer") },
+  { id: "chrono", label: t("Chrono") },
+  { id: "countdown", label: t("Countdown") },
+  { id: "nye", label: t("NYE") },
 ];
 
 // Skin preview tokens used inside the settings sheet cards
@@ -285,21 +286,21 @@ export default function App() {
   const { displayText, label } = useMemo(() => {
     switch (mode) {
       case "timer":
-        return { displayText: timer.text, label: "Timer" };
+        return { displayText: timer.text, label: t("Timer") };
       case "chrono":
-        return { displayText: chrono.text, label: "Chronometer" };
+        return { displayText: chrono.text, label: t("Chronometer") };
       case "countdown":
         return {
           displayText: countdownActive ? countdown.text : "00:00:00:00",
           label: countdownActive
-            ? `Countdown → ${countdownTarget}`
-            : "Countdown — set target",
+            ? t("Countdown → {time}", { time: countdownTarget })
+            : t("Countdown — set target"),
         };
       case "nye":
-        return { displayText: nye.text, label: `NYE ${nye.target?.getFullYear() ?? new Date().getFullYear() + 1}` };
+        return { displayText: nye.text, label: t("NYE {year}", { year: nye.target?.getFullYear() ?? new Date().getFullYear() + 1 }) };
       case "now":
       default:
-        return { displayText: now.text, label: "Now" };
+        return { displayText: now.text, label: t("Now") };
     }
   }, [
     mode, timer.text, chrono.text, countdown.text, countdownActive,
@@ -351,7 +352,7 @@ export default function App() {
           data-testid="nye-last-seconds-overlay"
         >
           <div className="bg-vfx" />
-          <div className="clock-label">Last seconds — Happy New Year!</div>
+          <div className="clock-label">{t("Last seconds — Happy New Year!")}</div>
           <div style={{ width: "92vw", height: "70vh" }}>
             <FitText text={nye.secondsOnly} segment={skin === "segment"} />
           </div>
@@ -366,7 +367,7 @@ export default function App() {
             {mode === "timer" && (
               <>
                 <div className="field">
-                  <label>Hours</label>
+                  <label>{t("Hours")}</label>
                   <input
                     type="number" min="0" max="99"
                     value={timerInputH}
@@ -375,7 +376,7 @@ export default function App() {
                   />
                 </div>
                 <div className="field">
-                  <label>Minutes</label>
+                  <label>{t("Minutes")}</label>
                   <input
                     type="number" min="0" max="59"
                     value={timerInputM}
@@ -384,7 +385,7 @@ export default function App() {
                   />
                 </div>
                 <div className="field">
-                  <label>Seconds</label>
+                  <label>{t("Seconds")}</label>
                   <input
                     type="number" min="0" max="59"
                     value={timerInputS}
@@ -397,14 +398,14 @@ export default function App() {
                   onClick={handleStartTimer}
                   data-testid="timer-start-btn"
                 >
-                  Start
+                  {t("Start")}
                 </button>
                 <button
                   className="action-btn ghost"
                   onClick={() => setSetupOpen(false)}
                   data-testid="setup-close-btn"
                 >
-                  Close
+                  {t("Close")}
                 </button>
               </>
             )}
@@ -412,7 +413,7 @@ export default function App() {
             {mode === "countdown" && (
               <>
                 <div className="field">
-                  <label>Target time</label>
+                  <label>{t("Target time")}</label>
                   <input
                     type="time"
                     value={countdownTarget}
@@ -425,21 +426,21 @@ export default function App() {
                   onClick={() => { setCountdownActive(Date.now()); setSetupOpen(false); }}
                   data-testid="countdown-start-btn"
                 >
-                  Start
+                  {t("Start")}
                 </button>
                 <button
                   className="action-btn ghost"
                   onClick={() => setCountdownActive(false)}
                   data-testid="countdown-stop-btn"
                 >
-                  Stop
+                  {t("Stop")}
                 </button>
                 <button
                   className="action-btn ghost"
                   onClick={() => setSetupOpen(false)}
                   data-testid="setup-close-btn"
                 >
-                  Close
+                  {t("Close")}
                 </button>
               </>
             )}
@@ -448,7 +449,7 @@ export default function App() {
               <>
                 <div className="field" style={{ flex: 1, minWidth: 220 }}>
                   <label>
-                    Last seconds fullscreen at {nyeThreshold}s
+                    {t("Last seconds fullscreen at {n}s", { n: nyeThreshold })}
                   </label>
                   <input
                     type="range"
@@ -464,7 +465,7 @@ export default function App() {
                   onClick={() => setSetupOpen(false)}
                   data-testid="setup-close-btn"
                 >
-                  Close
+                  {t("Close")}
                 </button>
               </>
             )}
@@ -500,7 +501,7 @@ export default function App() {
                     <button
                       className="icon-btn"
                       onClick={timer.resume}
-                      title="Resume"
+                      title={t("Resume")}
                       data-testid="timer-resume-btn"
                     >
                       <Play size={16} />
@@ -510,7 +511,7 @@ export default function App() {
                     <button
                       className="icon-btn"
                       onClick={timer.pause}
-                      title="Pause"
+                      title={t("Pause")}
                       data-testid="timer-pause-btn"
                     >
                       <Pause size={16} />
@@ -519,7 +520,7 @@ export default function App() {
                   <button
                     className="icon-btn"
                     onClick={timer.reset}
-                    title="Reset"
+                    title={t("Reset")}
                     data-testid="timer-reset-btn"
                   >
                     <RotateCcw size={16} />
@@ -533,7 +534,7 @@ export default function App() {
                     <button
                       className="icon-btn"
                       onClick={chrono.start}
-                      title="Start"
+                      title={t("Start")}
                       data-testid="chrono-start-btn"
                     >
                       <Play size={16} />
@@ -542,7 +543,7 @@ export default function App() {
                     <button
                       className="icon-btn"
                       onClick={chrono.pause}
-                      title="Pause"
+                      title={t("Pause")}
                       data-testid="chrono-pause-btn"
                     >
                       <Pause size={16} />
@@ -551,7 +552,7 @@ export default function App() {
                   <button
                     className="icon-btn"
                     onClick={chrono.reset}
-                    title="Reset"
+                    title={t("Reset")}
                     data-testid="chrono-reset-btn"
                   >
                     <RotateCcw size={16} />
@@ -565,7 +566,7 @@ export default function App() {
             <button
               className={`icon-btn ${setupOpen ? "active" : ""}`}
               onClick={() => setSetupOpen((v) => !v)}
-              title="Setup"
+              title={t("Setup")}
               data-testid="setup-toggle-btn"
             >
               <Sliders size={16} />
@@ -575,7 +576,7 @@ export default function App() {
           <button
             className="icon-btn"
             onClick={toggleFullscreen}
-            title="Fullscreen"
+            title={t("Fullscreen")}
             data-testid="fullscreen-btn"
           >
             <Maximize size={16} />
@@ -584,7 +585,7 @@ export default function App() {
           <button
             className="icon-btn"
             onClick={() => setDockVisible(false)}
-            title="Hide UI"
+            title={t("Hide UI")}
             data-testid="hide-controls-btn"
           >
             <EyeOff size={16} />
@@ -593,7 +594,7 @@ export default function App() {
           <button
             className="icon-btn"
             onClick={() => setSettingsOpen(true)}
-            title="Settings"
+            title={t("Settings")}
             data-testid="settings-btn"
           >
             <SettingsIcon size={16} />
@@ -611,10 +612,11 @@ export default function App() {
           />
           <aside className="sheet" data-testid="settings-sheet">
             <div className="sheet-header">
-              <div className="sheet-title">Settings</div>
+              <div className="sheet-title">{t("Settings")}</div>
               <button
                 className="icon-btn"
                 onClick={() => setSettingsOpen(false)}
+                aria-label={t("Close")}
                 data-testid="settings-close-btn"
               >
                 <X size={18} />
@@ -623,7 +625,7 @@ export default function App() {
 
             {/* Skin section */}
             <div className="section" data-testid="settings-skin-section">
-              <div className="section-label">Skin</div>
+              <div className="section-label">{t("Skin")}</div>
               <div className="skin-grid">
                 {pickerOrder(TIME_SKINS).map(({ id, special }) => SKINS.find((x) => x.id === id)).map((s) => (
                   <button
@@ -639,7 +641,7 @@ export default function App() {
                     }}
                   >
                     <span className="skin-card-name">{s.label}</span>
-                    {!["neo", "moshly"].includes(s.id) && <span className="skin-card-tag">Only in Time</span>}
+                    {!["neo", "moshly"].includes(s.id) && <span className="skin-card-tag">{t("Only in Time")}</span>}
                     <span
                       className="skin-card-preview"
                       style={{
@@ -678,7 +680,7 @@ export default function App() {
 
             {/* Audio */}
             <div className="section">
-              <div className="section-label">Audio</div>
+              <div className="section-label">{t("Audio")}</div>
               <button
                 className="toggle-row"
                 onClick={() => setSound((v) => !v)}
@@ -689,16 +691,16 @@ export default function App() {
                   <div className="toggle-label">
                     {sound ? (
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                        <Volume2 size={14} /> Sound effects
+                        <Volume2 size={14} /> {t("Sound effects")}
                       </span>
                     ) : (
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                        <VolumeX size={14} /> Sound effects
+                        <VolumeX size={14} /> {t("Sound effects")}
                       </span>
                     )}
                   </div>
                   <div className="toggle-sub">
-                    Beep when timer & countdowns hit zero
+                    {t("Beep when timer & countdowns hit zero")}
                   </div>
                 </div>
                 <div className={`toggle-switch ${sound ? "on" : ""}`} />
@@ -707,11 +709,11 @@ export default function App() {
 
             {/* Chrono decimals */}
             <div className="section" data-testid="settings-chrono-decimals">
-              <div className="section-label">Chrono decimals</div>
+              <div className="section-label">{t("Chrono decimals")}</div>
               <div className="toggle-sub" style={{ marginBottom: 6 }}>
                 {chronoDecimals === 0
-                  ? "Whole seconds only."
-                  : `Show ${chronoDecimals} decimal place${chronoDecimals > 1 ? "s" : ""} of a second.`}
+                  ? t("Whole seconds only.")
+                  : chronoDecimals === 1 ? t("Show 1 decimal place of a second.") : t("Show {n} decimal places of a second.", { n: chronoDecimals })}
               </div>
               <div className="decimals-row">
                 {[0, 1, 2, 3].map((d) => (
@@ -730,9 +732,9 @@ export default function App() {
 
             {/* NYE quick setting (mirrors setup drawer) */}
             <div className="section">
-              <div className="section-label">NYE last seconds</div>
+              <div className="section-label">{t("NYE last seconds")}</div>
               <div className="toggle-sub" style={{ marginBottom: 6 }}>
-                Show big single-digit overlay when {nyeThreshold}s or less remain.
+                {t("Show big single-digit overlay when {n}s or less remain.", { n: nyeThreshold })}
               </div>
               <input
                 type="range"
@@ -767,7 +769,7 @@ export default function App() {
           className="show-ui-fab"
           onClick={() => setDockVisible(true)}
           data-testid="show-controls-btn"
-          aria-label="Show controls"
+          aria-label={t("Show controls")}
         >
           <SettingsIcon size={16} />
         </button>
