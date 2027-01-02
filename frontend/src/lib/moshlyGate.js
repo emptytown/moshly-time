@@ -23,6 +23,13 @@ const TEXTS = {
         signedOut: "Inicia sessão no Moshly para usares esta tool.",
         signIn: "Iniciar sessão com o Moshly",
     },
+    es: {
+        expired: "Este enlace de acceso ha caducado. Abre la herramienta otra vez desde Moshly.",
+        otherApp: "Este acceso era para otra herramienta. Abre la herramienta otra vez desde Moshly.",
+        offline: "No se ha podido conectar con Moshly. Comprueba la conexión e inténtalo otra vez.",
+        signedOut: "Inicia sesión en Moshly para usar esta herramienta.",
+        signIn: "Iniciar sesión con Moshly",
+    },
 };
 
 const REAUTH_MIN_INTERVAL_MS = 30000;
